@@ -1,0 +1,16 @@
+{
+    "session_id": "four",
+    "application_reference" : "four",
+	"name": "Andy2 James Smith-Jones",
+	"email": "andy.smith.jones@example.com",
+    "gender": "other",
+    "date_of_birth": "1985-06-20",
+    "phone_number": "0001",
+    "mobile_number": "07777777777",
+	"address": {
+		"address_line_1": "1 The Avenue",
+		"address_line_2": "Bristol",
+		"postcode": "BS1 1AA",
+		"country": "United Kingdom"
+	}
+}

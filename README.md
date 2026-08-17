@@ -27,3 +27,49 @@ How to submit
 - The email sent to you has a unique submission link, which will take you to a submission portal
 - Please submit on the portal: a link to your repository and a link to a 5 minute (max) loom which explains your code and some of your design decisions
 - If possible, please submit within 4-5 days of receiving the task
+
+---
+
+## Running this solution
+
+Requirements: Docker, Node 22+.
+
+Run everything (postgres, migrations, api on :3000, workers):
+
+```
+docker compose up --build
+```
+
+Try it:
+
+```
+curl -X POST localhost:3000/ingest -H 'Content-Type: application/json' -d @src/forms/examples/person_one.json
+curl localhost:3000/forms/c8267b77-d796-451e-9948-e82f56412b56
+```
+
+Or push a couple of minutes of varied demo traffic:
+
+```
+npm run demo
+```
+
+Endpoints:
+
+- `POST /ingest` - accepts a form, returns 202 (200 for a duplicate)
+- `POST /retry` - re-runs a failed form, body `{"session_id": "..."}`
+- `GET /forms/:sessionId` - status and captured error
+
+Tests
+
+```
+docker compose up -d postgres
+npm install
+npm test
+```
+
+Migrations: schema lives in `src/db/schema.ts`, `npm run db:generate` writes a migration
+to `src/db/migrations/`, `npm run db:migrate` applies it.
+
+## HLD how a form progresses through the system
+
+![tick by tick, ingest to email](docs/tick-by-tick.svg)

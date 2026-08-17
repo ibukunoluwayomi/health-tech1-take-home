@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 980 700" style="color:#697a74" role="img" aria-label="Sequence diagram: the API inserts the row, then three worker ticks validate, geocode, and transform it, and a final outbox tick sends the email">
+				<style>
+svg { --accent: #10a08a; --line: #697a7455; }
+text { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+</style>
+<defs>
+					<marker id="a3" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+						<polygon points="0 0, 8 4, 0 8" fill="currentColor"></polygon>
+					</marker>
+				</defs>
+				<g fill="none" stroke="currentColor">
+					<rect x="70" y="16" width="120" height="30" rx="6"></rect>
+					<rect x="340" y="16" width="120" height="30" rx="6"></rect>
+					<rect x="590" y="16" width="120" height="30" rx="6"></rect>
+					<rect x="820" y="16" width="120" height="30" rx="6"></rect>
+				</g>
+				<g stroke="currentColor" stroke-dasharray="3 5" opacity="0.35">
+					<line x1="130" y1="46" x2="130" y2="676"></line>
+					<line x1="400" y1="46" x2="400" y2="676"></line>
+					<line x1="650" y1="46" x2="650" y2="676"></line>
+					<line x1="880" y1="46" x2="880" y2="676"></line>
+				</g>
+				<g class="svg-mono" font-size="12.5" fill="currentColor" text-anchor="middle">
+					<text x="130" y="36">api</text>
+					<text x="400" y="36">postgres</text>
+					<text x="650" y="36">worker</text>
+					<text x="880" y="36">providers</text>
+				</g>
+
+				<g stroke="var(--line)"><line x1="20" y1="64" x2="960" y2="64"></line></g>
+				<text x="20" y="84" class="svg-mono" font-size="11" fill="currentColor" opacity="0.6">ingest</text>
+				<g fill="none" stroke="currentColor">
+					<line x1="130" y1="106" x2="392" y2="106" marker-end="url(#a3)"></line>
+				</g>
+				<g class="svg-mono" font-size="11" fill="currentColor" text-anchor="middle">
+					<text x="265" y="100">INSERT · ON CONFLICT DO NOTHING</text>
+					<text x="120" y="130" text-anchor="end" opacity="0.6">202 → sender</text>
+				</g>
+
+				<g stroke="var(--line)"><line x1="20" y1="150" x2="960" y2="150"></line></g>
+				<text x="20" y="170" class="svg-mono" font-size="11" fill="currentColor" opacity="0.6">tick 1 · validate</text>
+				<g fill="none" stroke="currentColor">
+					<line x1="650" y1="192" x2="408" y2="192" marker-end="url(#a3)"></line>
+					<line x1="400" y1="216" x2="642" y2="216" marker-end="url(#a3)" stroke-dasharray="4 4"></line>
+					<path d="M 650 234 h 34 v 14 h -26" marker-end="url(#a3)"></path>
+					<line x1="650" y1="272" x2="408" y2="272" marker-end="url(#a3)"></line>
+				</g>
+				<g class="svg-mono" font-size="11" fill="currentColor" text-anchor="middle">
+					<text x="525" y="186">BEGIN · claim (SKIP LOCKED)</text>
+					<text x="525" y="210" opacity="0.75">row: received</text>
+					<text x="700" y="230" text-anchor="start">zod parse raw_payload</text>
+					<text x="525" y="266">UPDATE status validated · COMMIT</text>
+				</g>
+
+				<g stroke="var(--line)"><line x1="20" y1="292" x2="960" y2="292"></line></g>
+				<text x="20" y="312" class="svg-mono" font-size="11" fill="currentColor" opacity="0.6">tick 2 · geocode</text>
+				<g fill="none" stroke="currentColor">
+					<line x1="650" y1="334" x2="408" y2="334" marker-end="url(#a3)"></line>
+					<line x1="650" y1="358" x2="872" y2="358" marker-end="url(#a3)"></line>
+					<line x1="880" y1="382" x2="658" y2="382" marker-end="url(#a3)" stroke-dasharray="4 4"></line>
+					<line x1="650" y1="406" x2="408" y2="406" marker-end="url(#a3)"></line>
+				</g>
+				<g class="svg-mono" font-size="11" fill="currentColor" text-anchor="middle">
+					<text x="525" y="328">BEGIN · claim</text>
+					<text x="765" y="352">lookupPostcode("E15 4BZ")</text>
+					<text x="765" y="376" opacity="0.75">200 · lng/lat (~1s)</text>
+					<text x="525" y="400">UPDATE lon/lat · COMMIT</text>
+				</g>
+
+				<g stroke="var(--line)"><line x1="20" y1="426" x2="960" y2="426"></line></g>
+				<text x="20" y="446" class="svg-mono" font-size="11" fill="currentColor" opacity="0.6">tick 3 · transform</text>
+				<g fill="none" stroke="currentColor">
+					<line x1="650" y1="468" x2="408" y2="468" marker-end="url(#a3)"></line>
+					<path d="M 650 486 h 34 v 14 h -26" marker-end="url(#a3)"></path>
+					<line x1="650" y1="524" x2="408" y2="524" marker-end="url(#a3)"></line>
+					<line x1="650" y1="548" x2="408" y2="548" marker-end="url(#a3)"></line>
+				</g>
+				<g class="svg-mono" font-size="11" fill="currentColor" text-anchor="middle">
+					<text x="525" y="462">BEGIN · claim</text>
+					<text x="700" y="482" text-anchor="start">toTransformedForm()</text>
+					<text x="525" y="518">UPDATE transformed</text>
+					<text x="525" y="542">INSERT email_outbox · COMMIT</text>
+				</g>
+
+				<g stroke="var(--line)"><line x1="20" y1="568" x2="960" y2="568"></line></g>
+				<text x="20" y="588" class="svg-mono" font-size="11" fill="currentColor" opacity="0.6">outbox tick · email</text>
+				<g fill="none" stroke="currentColor">
+					<line x1="650" y1="610" x2="408" y2="610" marker-end="url(#a3)"></line>
+					<line x1="650" y1="634" x2="872" y2="634" marker-end="url(#a3)" stroke="var(--accent)"></line>
+					<line x1="880" y1="658" x2="658" y2="658" marker-end="url(#a3)" stroke-dasharray="4 4"></line>
+				</g>
+				<g fill="none" stroke="var(--accent)">
+					<line x1="650" y1="676" x2="408" y2="676" marker-end="url(#a3)"></line>
+				</g>
+				<g class="svg-mono" font-size="11" fill="currentColor" text-anchor="middle">
+					<text x="525" y="604">BEGIN · claim pending row</text>
+					<text x="765" y="628" fill="var(--accent)">sendEmail → happyforms@bots.com</text>
+					<text x="765" y="652" opacity="0.75">200 (~1s)</text>
+					<text x="525" y="670" fill="var(--accent)">UPDATE sent · sent_at · COMMIT</text>
+				</g>
+			</svg>
